@@ -229,7 +229,7 @@ This project is open source and available for educational purposes.
 
 ***
 
-Note for Evaluators:
+Note:
 
 This project requires:
 1. Windows 11 with WSL2 (Ubuntu)
