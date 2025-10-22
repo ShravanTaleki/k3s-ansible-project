@@ -1,0 +1,41 @@
+---
+- name: Check if K3s is running
+  command: kubectl get nodes
+  register: k3s_status
+  changed_when: false
+
+- name: Display K3s status
+  debug:
+    msg: "K3s cluster is ready: {{ k3s_status.stdout }}"
+
+- name: Deploy NGINX application
+  command: kubectl apply -f {{ playbook_dir }}/app-manifests/nginx-deployment.yaml
+  register: deploy_result
+
+- name: Display deployment result
+  debug:
+    msg: "{{ deploy_result.stdout }}"
+
+- name: Deploy NGINX service
+  command: kubectl apply -f {{ playbook_dir }}/app-manifests/nginx-service.yaml
+  register: service_result
+
+- name: Display service result
+  debug:
+    msg: "{{ service_result.stdout }}"
+
+- name: Wait for pods to be ready
+  command: kubectl wait --for=condition=ready pod -l app=nginx --timeout=60s
+  register: wait_result
+
+- name: Display pod status
+  debug:
+    msg: "{{ wait_result.stdout }}"
+
+- name: Get running pods
+  command: kubectl get pods -l app=nginx
+  register: pods
+
+- name: Show running pods
+  debug:
+    msg: "{{ pods.stdout_lines }}"

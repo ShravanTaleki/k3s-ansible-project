@@ -1,0 +1,25 @@
+---
+- name: Scale NGINX Application
+  hosts: local
+  gather_facts: no
+  become: no
+  
+  tasks:
+    - name: Scale deployment to 5 replicas
+      command: kubectl scale deployment nginx-deployment --replicas=5
+      register: scale_result
+    
+    - name: Show scaling result
+      debug:
+        msg: "{{ scale_result.stdout }}"
+    
+    - name: Wait for new pods
+      command: kubectl wait --for=condition=ready pod -l app=nginx --timeout=60s
+    
+    - name: Show all pods
+      command: kubectl get pods -l app=nginx
+      register: pods
+    
+    - name: Display pods
+      debug:
+        msg: "{{ pods.stdout_lines }}"

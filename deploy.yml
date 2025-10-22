@@ -1,0 +1,8 @@
+---
+- name: Deploy Application to K3s using Ansible
+  hosts: local
+  gather_facts: yes
+  become: no
+  
+  roles:
+    - k3s-deploy
